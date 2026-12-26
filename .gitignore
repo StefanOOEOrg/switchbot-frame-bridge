@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# Local secrets and machine-specific files
+.env
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+
+# Agent worktrees
+.worktrees/
