@@ -7,6 +7,7 @@ import logging
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from .config import Settings
@@ -143,9 +144,10 @@ async def _upload(request: Request) -> dict[str, object]:
         body = await _read_body(request, settings.max_upload_bytes)
         byte_count = len(body)
         image_bytes = await _extract_image(request, body)
-        jpeg_bytes = _prepare_upload(image_bytes, settings)
+        jpeg_bytes = await run_in_threadpool(_prepare_upload, image_bytes, settings)
         byte_count = len(jpeg_bytes)
-        result = request.app.state.switchbot_client.upload_with_cleanup(
+        result = await run_in_threadpool(
+            request.app.state.switchbot_client.upload_with_cleanup,
             settings.device_id,
             jpeg_bytes,
         )
