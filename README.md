@@ -59,15 +59,15 @@ The unit runs as `framebridge`, uses `/opt/switchbot-frame-bridge` as its workin
 
 ## Tailscale Funnel
 
-Install and authenticate Tailscale on the Pi, then expose the bridge's port:
-
-> **Port confirmation needed:** Task #6 names `tailscale funnel 8080`, but the official Tailscale Funnel documentation currently allows only ports 443, 8443, and 10000. For a working deployment, set `PORT=8443` in `.env` and use the supported command below; the requested `8080` command is not valid for current Funnel and is not presented as a working step.
+Install and authenticate Tailscale on the Pi, then expose the bridge's default local port:
 
 ```sh
 tailscale up
-# Set PORT=8443 in .env first, then expose that port:
-tailscale funnel 8443
+# The default PORT=8080 in .env is the local target:
+tailscale funnel 8080
 ```
+
+The command argument is the **local target port**. Funnel's public HTTPS side defaults to port 443; its allowed public ports are 443, 8443, and 10000. If public port 443 is already in use, keep `PORT=8080` and publish on another allowed port with `tailscale funnel --https=8443 8080`.
 
 In the Tailscale admin console, enable **MagicDNS** and **HTTPS** for the tailnet and enable Funnel on the Pi node. The public URL has the shape `https://<host>.<tailnet>.ts.net/`; the upload endpoint is `https://<host>.<tailnet>.ts.net/upload`. For example, use `YOUR-BRIDGE-HOST` in place of the node name. Clients need only the HTTPS URL; they do not need a Tailscale VPN app, and no open router port is required.
 
