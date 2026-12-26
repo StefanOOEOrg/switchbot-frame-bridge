@@ -84,7 +84,13 @@ def prepare_image(data: bytes, orientation: str, bg_color: str, jpeg_quality: in
         rgb = _composite_on_background(image, background)
         fitted = _fit_on_background(rgb, TARGET_SIZES[orientation], background)
         output = BytesIO()
-        fitted.save(output, format="JPEG", quality=jpeg_quality)
+        fitted.save(
+            output,
+            format="JPEG",
+            quality=jpeg_quality,
+            optimize=True,
+            progressive=True,
+        )
         return output.getvalue()
     finally:
         image.close()

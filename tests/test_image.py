@@ -56,6 +56,15 @@ def test_prepare_image_returns_exact_frame_jpeg(orientation: str, expected_size:
         assert output.mode == "RGB"
 
 
+def test_output_is_progressive_jpeg():
+    data = _encode(Image.new("RGB", (20, 20), BLACK))
+
+    result = prepare_image(data, "landscape", BG)
+
+    with Image.open(BytesIO(result)) as output:
+        assert output.info.get("progressive") == 1
+
+
 def test_landscape_fit_is_proportional_centred_and_not_cropped():
     data = _encode(Image.new("RGB", (200, 400), BLACK))
 
