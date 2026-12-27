@@ -1,8 +1,72 @@
 # switchbot-frame-bridge
 
+[![CI](https://github.com/StefanOOEOrg/switchbot-frame-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanOOEOrg/switchbot-frame-bridge/actions/workflows/ci.yml)
+
 Self-hosted photo bridge for the SwitchBot AI Art Frame. A small Python service on a Raspberry Pi receives a photo over HTTPS, fits it into the frame format without cropping, and uploads it to the SwitchBot cloud through API v1.1. The frame retrieves the image through the SwitchBot app; the bridge does not implement Bluetooth or hub synchronization itself.
 
 Deployment-specific secrets and hostnames below are placeholders. `YOUR-BRIDGE-HOST` stands for the Tailscale node name, and `frame.example.com` is a placeholder domain; neither is a real deployment target. Safe defaults are identified as defaults.
+
+> **Unofficial.** Not affiliated with, endorsed by, or connected to SwitchBot.
+> This is an independent, self-hosted project and is not maintained by SwitchBot.
+
+See [Security](docs/security.md) for trust boundaries and [CHANGELOG.md](CHANGELOG.md)
+for the release history.
+
+## Project structure
+
+The tree below lists every file tracked by Git:
+
+```text
+switchbot-frame-bridge/
+├── .env.example               # Placeholder environment values and safe defaults
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # CI: tests, coverage, and ruff on Python 3.11/3.14
+├── .gitignore                 # Local secrets, environments, and caches
+├── CHANGELOG.md               # Release history
+├── LICENSE                    # MIT license
+├── README.md                  # This document
+├── deploy/
+│   └── switchbot-frame-bridge.service  # Hardened systemd service unit
+├── docs/
+│   └── security.md            # Trust boundaries and security measures
+├── pyproject.toml             # pytest, coverage, and ruff configuration
+├── requirements-dev.txt       # Pinned test and lint dependencies
+├── requirements.txt           # Pinned runtime dependencies
+├── src/
+│   └── switchbot_frame_bridge/
+│       ├── __init__.py        # Package metadata
+│       ├── __main__.py        # Service entry point
+│       ├── app.py             # HTTP routes and authenticated uploads
+│       ├── config.py          # Environment and .env configuration
+│       ├── devices.py         # SwitchBot device listing helper
+│       ├── errors.py          # Bridge exception hierarchy
+│       ├── image.py           # Image orientation and frame fitting
+│       ├── ratelimit.py       # Per-key rolling rate limiter
+│       └── switchbot.py       # Signed SwitchBot API client
+└── tests/
+    ├── __init__.py            # Test package marker
+    ├── test_app.py            # HTTP API and upload tests
+    ├── test_config.py         # Configuration tests
+    ├── test_devices.py        # Device helper tests
+    ├── test_image.py          # Image preparation tests
+    ├── test_ratelimit.py      # Rate limiter tests
+    ├── test_switchbot.py      # SwitchBot client tests
+    └── test_version.py        # Version tests
+```
+
+## Running tests
+
+Run these commands from the repository root. The test suite is offline; it uses local fixtures and
+fakes and does not require a SwitchBot cloud connection.
+
+```sh
+pip install -r requirements-dev.txt
+python -m pytest
+python -m pytest --cov=switchbot_frame_bridge --cov-fail-under=80
+python -m ruff check .
+python -m ruff format --check .
+```
 
 ## What it does and data flow
 
@@ -124,3 +188,18 @@ It prints `deviceType`, `deviceName`, and `deviceId` for each device and marks A
 | Service does not start | Run `journalctl -u switchbot-frame-bridge -n 50 --no-pager`; startup errors name the missing or invalid environment variable. Check the `/opt/switchbot-frame-bridge` paths and the unit's `PYTHONPATH`. |
 | Device helper cannot find the module | Run it from `/opt/switchbot-frame-bridge`, activate `.venv`, and set `PYTHONPATH="$PWD/src"` as shown above. |
 | Uploaded photo is not visible | Recheck cloud services, 2.4 GHz WLAN, sync with and without a hub, and the frame's slideshow setting in the SwitchBot app. |
+
+## Contributing
+
+Issues and pull requests are welcome. Follow the org-wide
+[CONTRIBUTING.md](https://github.com/StefanOOEOrg/.github/blob/main/CONTRIBUTING.md) and use the org
+[pull request template](https://github.com/StefanOOEOrg/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
+Before opening a pull request, run the gates in one line:
+
+```sh
+python -m pytest && python -m pytest --cov=switchbot_frame_bridge --cov-fail-under=80 && python -m ruff check . && python -m ruff format --check .
+```
+
+## License
+
+This project is licensed under the MIT License; see [LICENSE](LICENSE).
