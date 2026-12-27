@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 - 2026-12-27
+
+### Added
+
+- Public README with the CI badge, project structure, running-tests instructions, contributing guidance, license, and links.
+
+### Fixed
+
+- Readable configuration error on start: `configuration error: ...`, exit 1, and no traceback.
+
 ## 0.1.0 - 2026-12-26
 
 ### Added
